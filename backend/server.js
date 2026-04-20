@@ -7,6 +7,7 @@ const truckRoutes = require('./routes/truckRoutes');
 const cargoRoutes = require('./routes/cargoRoutes');
 const driverRoutes = require('./routes/driverRoutes');
 const authRoutes = require('./routes/authRoutes');
+const waitlistRoutes = require('./routes/waitlistRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,6 +24,7 @@ app.use('/api/trucks', truckRoutes);
 app.use('/api/cargo', cargoRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/waitlist', waitlistRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

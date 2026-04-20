@@ -3,20 +3,20 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
 import { Truck, Package, User } from 'lucide-react';
+
+const API_URL = 'http://localhost:5001';
 
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
+    full_name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
     role: '' as 'driver' | 'cargo_owner' | '',
-    company: '',
   });
   const [message, setMessage] = useState('');
 
@@ -37,33 +37,32 @@ export default function RegisterPage() {
     setLoading(true);
     
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register', {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
+          full_name: formData.full_name,
           email: formData.email,
           phone: formData.phone,
           password: formData.password,
           role: formData.role,
-          company: formData.company || undefined,
         }),
       });
       
       const data = await res.json();
       
       if (res.ok) {
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('user_id', data.user_id);
+        localStorage.setItem('user_role', formData.role);
         setMessage('Registration successful!');
         
         if (formData.role === 'driver') {
-          router.push('/post-driver');
+          router.push('/post-truck');
         } else {
-          router.push('/');
+          router.push('/dashboard');
         }
       } else {
-        setMessage(data.error || 'Registration failed');
+        setMessage(data.detail || 'Registration failed');
       }
     } catch (err) {
       setMessage('Error connecting to server');
@@ -73,7 +72,17 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <nav className="bg-white border-b border-gray-100 px-6 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <span className="text-xl font-bold text-orange-500 flex items-center gap-2">
+            <span className="text-2xl">🚛</span>CargoLink <span className="text-gray-900">KE</span>
+          </span>
+          <Link href="/" className="text-gray-600 hover:text-orange-500 font-medium">
+            Back to Home
+          </Link>
+        </div>
+      </nav>
+
       <div className="max-w-xl mx-auto px-6 py-8">
         <div className="bg-white rounded-2xl shadow-lg p-8">
           <div className="flex items-center gap-3 mb-6">
@@ -130,8 +139,8 @@ export default function RegisterPage() {
               <input
                 required
                 type="text"
-                value={formData.name}
-                onChange={e => setFormData({ ...formData, name: e.target.value })}
+                value={formData.full_name}
+                onChange={e => setFormData({ ...formData, full_name: e.target.value })}
                 placeholder="John Doe"
                 className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               />
@@ -160,19 +169,6 @@ export default function RegisterPage() {
                 className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               />
             </div>
-
-            {formData.role === 'cargo_owner' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Company Name (Optional)</label>
-                <input
-                  type="text"
-                  value={formData.company}
-                  onChange={e => setFormData({ ...formData, company: e.target.value })}
-                  placeholder="My Company Ltd"
-                  className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
-                />
-              </div>
-            )}
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Password *</label>

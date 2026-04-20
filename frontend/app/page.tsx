@@ -75,12 +75,27 @@ export default function Home() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      console.log('Early access signup:', email);
-      setSubmitted(true);
-      setEmail('');
+    if (!email) return;
+    
+    try {
+      const res = await fetch('http://localhost:5001/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      
+      if (res.ok) {
+        setSubmitted(true);
+        setEmail('');
+      } else {
+        const data = await res.json();
+        alert(data.message || 'Something went wrong');
+      }
+    } catch (err) {
+      console.error('Signup error:', err);
+      alert('Failed to join waitlist. Please try again.');
     }
   };
 
@@ -99,6 +114,14 @@ export default function Home() {
             <span className="text-2xl">🚛</span>CargoLink <span className="text-gray-900">KE</span>
           </span>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+            <a href="/register" className="hover:text-orange-500 transition-colors relative group">
+              Sign Up
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-orange-500 transition-all group-hover:w-full" />
+            </a>
+            <a href="/login" className="hover:text-orange-500 transition-colors relative group">
+              Sign In
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-orange-500 transition-all group-hover:w-full" />
+            </a>
             {NAV_LINKS.map((l) => (
               <a key={l.label} href={l.href} className="hover:text-orange-500 transition-colors relative group">
                 {l.label}
@@ -106,7 +129,7 @@ export default function Home() {
               </a>
             ))}
           </div>
-          <a href="#get-started" className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-5 py-2 rounded-full transition-all hover:shadow-lg hover:shadow-orange-500/25">
+          <a href="/register" className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-5 py-2 rounded-full transition-all hover:shadow-lg hover:shadow-orange-500/25">
             Get Started
           </a>
         </div>
