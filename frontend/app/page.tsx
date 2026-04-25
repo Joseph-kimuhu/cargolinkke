@@ -135,16 +135,45 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 px-6">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-orange-500 rounded-full blur-[120px]" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500 rounded-full blur-[120px]" />
-        </div>
-        
-        {/* Grid overlay */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTYwIDYwaDZ2LTZoLTZ2NHY2aDZ2LTZoLTZ2NHY2em02LTYweiIgZmlsbD0ibm9uZSIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-30" />
+       {/* Hero */}
+       <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 px-6">
+         {/* Cargo-themed Background Pattern */}
+         <div className="absolute inset-0 opacity-15">
+           {/* Animated cargo trucks/containers silhouette pattern */}
+           <div className="absolute inset-0" style={{
+             backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M20,50 L30,50 L30,70 L20,70 L20,50 M30,30 L30,80 L50,80 L50,30 L50,30 L30,30 M60,35 L60,75 L90,75 L90,35 L90,35 L100,35 L100,75 L120,75 L120,35 L120,35 L100,35 M100,25 L100,35 M120,25 L120,75 L150,75 L150,25 L150,25 L120,25 M160,30 L170,30 L170,50 Q175,55 170,60 L160,60 L160,30 M160,65 L170,65 L170,75 L155,75 L155,65 Z' stroke='%23f97316' stroke-width='2' fill='none' opacity='0.3'/%3E%3C/svg%3E")`,
+             backgroundSize: '200px 200px',
+             backgroundPosition: '0 0, 100px 100px',
+           }} />
+           
+           {/* Glowing orbs */}
+           <div className="absolute top-20 left-10 w-72 h-72 bg-orange-500/30 rounded-full blur-[120px]" />
+           <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/30 rounded-full blur-[120px]" />
+           <div className="absolute top-1/2 left-1/4 w-48 h-48 bg-amber-500/20 rounded-full blur-[100px]" />
+         </div>
+         
+         {/* Map/route lines overlay */}
+         <div className="absolute inset-0">
+           <svg className="w-full h-full opacity-10" viewBox="0 0 100 100" preserveAspectRatio="none">
+             <path d="M10,50 Q30,30 50,50 T90,50" stroke="url(#route-gradient)" strokeWidth="0.3" fill="none" />
+             <path d="M10,30 Q30,10 50,30 T90,30" stroke="url(#route-gradient)" strokeWidth="0.2" fill="none" />
+             <path d="M10,70 Q30,50 50,70 T90,70" stroke="url(#route-gradient)" strokeWidth="0.2" fill="none" />
+             <defs>
+               <linearGradient id="route-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                 <stop offset="0%" stopColor="#f97316" />
+                 <stop offset="100%" stopColor="#3b82f6" />
+               </linearGradient>
+             </defs>
+           </svg>
+         </div>
+         
+         {/* Animated cargo container shapes */}
+         <div className="absolute top-32 right-32 w-16 h-20 bg-orange-600/20 border-2 border-orange-500/30 rounded-md animate-pulse" />
+         <div className="absolute bottom-40 left-20 w-12 h-16 bg-blue-500/20 border-2 border-blue-400/30 rounded-md animate-pulse" style={{animationDelay: '1s'}} />
+         <div className="absolute top-48 left-1/3 w-14 h-18 bg-amber-500/20 border-2 border-amber-400/30 rounded-md animate-pulse" style={{animationDelay: '2s'}} />
+
+         {/* Grid overlay */}
+         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTYwIDYwaDZ2LTZoLTZ2NHY2aDZ2LTZoLTZ2NHY2em02LTYweiIgZmlsbD0ibm9uZSIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-30" />
 
         <div className="relative max-w-5xl mx-auto text-center z-10 pt-16">
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-8 animate-fade-in-up">

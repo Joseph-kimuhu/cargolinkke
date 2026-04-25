@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ['driver', 'cargo_owner'], required: true },
+  role: { type: String, enum: ['driver', 'cargo_owner', 'admin'], required: true },
   name: { type: String, required: true },
   phone: { type: String, required: true },
   company: String,

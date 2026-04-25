@@ -11,10 +11,13 @@ export default function PostTruckPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    vehicle_type: '',
-    plate_number: '',
-    capacity_kg: '',
-    capacity_volume: '',
+    truckType: '',
+    truckNumber: '',
+    capacity: '',
+    capacityUnit: 'tonnes',
+    driverName: '',
+    phoneNumber: '',
+    email: '',
     make: '',
     model: '',
     year: '',
@@ -30,34 +33,42 @@ export default function PostTruckPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+    setMessage('');
+
     const userId = localStorage.getItem('user_id');
     if (!userId) {
       router.push('/login');
       return;
     }
-    
+
     try {
-      const res = await fetch(`${API_URL}/api/trucks`, {
+      const payload = {
+        plate_number: formData.truckNumber,
+        vehicle_type: formData.truckType,
+        capacity_kg: parseFloat(formData.capacity),
+        capacity_volume: formData.capacityUnit || 'tonnes',
+        make: formData.make || undefined,
+        model: formData.model || undefined,
+        year: formData.year ? parseInt(formData.year) : undefined,
+      };
+
+      const res = await fetch(`${API_URL}/api/trucks?user_id=${userId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          capacity_kg: parseFloat(formData.capacity_kg),
-          year: formData.year ? parseInt(formData.year) : undefined,
-        }),
+        body: JSON.stringify(payload),
       });
-      
+
       const data = await res.json();
-      
+
       if (res.ok) {
         setMessage('Truck registered successfully!');
         setTimeout(() => router.push('/dashboard'), 1500);
       } else {
-        setMessage(data.detail || 'Failed to register truck');
+        setMessage(data.error || data.message || 'Failed to register truck');
       }
     } catch (err) {
       setMessage('Error connecting to server');
+      console.error(err);
     }
     setLoading(false);
   };
@@ -99,47 +110,83 @@ export default function PostTruckPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Vehicle Type *</label>
               <select
                 required
-                value={formData.vehicle_type}
-                onChange={e => setFormData({ ...formData, vehicle_type: e.target.value })}
+                value={formData.truckType}
+                onChange={e => setFormData({ ...formData, truckType: e.target.value })}
                 className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               >
                 <option value="">Select vehicle type</option>
-                <option value="Pickup">Pickup</option>
-                <option value="Lorry">Lorry</option>
-                <option value="Trailer">Trailer</option>
-                <option value="Canter">Canter</option>
-                <option value="Fuso">Fuso</option>
-                <option value="Prime Mover">Prime Mover</option>
+                <option value="semi-trailer">Semi-Trailer</option>
+                <option value="flatbed">Flatbed</option>
+                <option value="tanker">Tanker</option>
+                <option value="box">Box Truck</option>
+                <option value="pickup">Pickup</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Plate Number *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Truck Number / Plate *</label>
               <input
                 required
                 type="text"
-                value={formData.plate_number}
-                onChange={e => setFormData({ ...formData, plate_number: e.target.value })}
+                value={formData.truckNumber}
+                onChange={e => setFormData({ ...formData, truckNumber: e.target.value })}
                 placeholder="e.g., KAA 000A"
                 className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Capacity (kg) *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Capacity (tonnes) *</label>
               <input
                 required
                 type="number"
-                value={formData.capacity_kg}
-                onChange={e => setFormData({ ...formData, capacity_kg: e.target.value })}
-                placeholder="e.g., 10000"
+                step="0.1"
+                value={formData.capacity}
+                onChange={e => setFormData({ ...formData, capacity: e.target.value })}
+                placeholder="e.g., 10"
                 className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Make</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Driver Name *</label>
+                <input
+                  required
+                  type="text"
+                  value={formData.driverName}
+                  onChange={e => setFormData({ ...formData, driverName: e.target.value })}
+                  placeholder="John Doe"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                <input
+                  required
+                  type="tel"
+                  value={formData.phoneNumber}
+                  onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                  placeholder="+254 700 000 000"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Email (optional)</label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                placeholder="driver@example.com"
+                className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Make (optional)</label>
                 <input
                   type="text"
                   value={formData.make}
@@ -149,7 +196,7 @@ export default function PostTruckPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Model</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Model (optional)</label>
                 <input
                   type="text"
                   value={formData.model}
@@ -161,9 +208,11 @@ export default function PostTruckPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Year (optional)</label>
               <input
                 type="number"
+                min="1990"
+                max="2030"
                 value={formData.year}
                 onChange={e => setFormData({ ...formData, year: e.target.value })}
                 placeholder="e.g., 2020"
